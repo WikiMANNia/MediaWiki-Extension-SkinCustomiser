@@ -3,7 +3,7 @@
 	"author": "[https://wikimannia.org WikiMANNia]",
 	"url": "https://www.mediawiki.org/wiki/Extension:SkinCustomiser",
 	"license-name": "GPL-2.0-or-later",
-	"version": "2.1.0",
+	"version": "3.0",
 	"namemsg": "skincustomiser-msg",
 	"descriptionmsg": "skincustomiser-desc",
 	"callback": "MediaWiki\\Extension\\SkinCustomiser\\Hooks::onRegistration",
@@ -16,18 +16,114 @@
 		"SkinCustomiserHeadItems": {
 			"type": "array",
 			"value": []
-			},
+		},
 		"SkinCustomiserMetaItems": {
 			"type": "array",
 			"value": []
-			},
+		},
 		"SkinCustomiserDisplayBottom": {
 			"type": "string",
 			"value": ""
-			},
+		},
 		"SkinCustomiserScripts": {
 			"type": "string",
 			"value": ""
+		}
+	},
+	"attributes": {
+		"Theme": {
+			"Modules": {
+				"citizen": [ "customtheme" ],
+				"cologneblue": [ "customtheme" ],
+				"minerva": [ "customtheme" ],
+				"modern": [ "customtheme" ],
+				"monobook": [ "customtheme" ],
+				"timeless": [ "customtheme" ],
+				"vector": [ "customtheme" ],
+				"vector-2022": [ "customtheme" ]
+			}
+		}
+	},
+	"ResourceModules": {
+		"themeloader.skins.citizen.customtheme": {
+			"styles": {
+				"common.css": {
+					"media": "screen"
+				},
+				"citizen/customtheme.css": {
+					"media": "screen"
+				}
+			}
+		},
+		"themeloader.skins.cologneblue.customtheme": {
+			"styles": {
+				"common.css": {
+					"media": "screen"
+				},
+				"cologneblue/customtheme.css": {
+					"media": "screen"
+				}
+			}
+		},
+		"themeloader.skins.minerva.customtheme": {
+			"styles": {
+				"common.css": {
+					"media": "screen"
+				},
+				"minerva/customtheme.css": {
+					"media": "screen"
+				}
+			}
+		},
+		"themeloader.skins.modern.customtheme": {
+			"styles": {
+				"common.css": {
+					"media": "screen"
+				},
+				"modern/customtheme.css": {
+					"media": "screen"
+				}
+			}
+		},
+		"themeloader.skins.monobook.customtheme": {
+			"styles": {
+				"common.css": {
+					"media": "screen"
+				},
+				"monobook/customtheme.css": {
+					"media": "screen"
+				}
+			}
+		},
+		"themeloader.skins.timeless.customtheme": {
+			"styles": {
+				"common.css": {
+					"media": "screen"
+				},
+				"timeless/customtheme.css": {
+					"media": "screen"
+				}
+			}
+		},
+		"themeloader.skins.vector.customtheme": {
+			"styles": {
+				"common.css": {
+					"media": "screen"
+				},
+				"vector/customtheme.css": {
+					"media": "screen"
+				}
+			}
+		},
+		"themeloader.skins.vector-2022.customtheme": {
+			"styles": {
+				"common.css": {
+					"media": "screen"
+				},
+				"vector-2022/customtheme.css": {
+					"media": "screen"
+				}
+			}
 		}
 	},
 	"AutoloadNamespaces": {
@@ -37,7 +133,8 @@
 		"main": {
 			"class": "MediaWiki\\Extension\\SkinCustomiser\\Hooks",
 			"services": [
-				"MainConfig"
+				"MainConfig",
+				"UserOptionsLookup"
 			]
 		}
 	},
@@ -47,41 +144,6 @@
 	},
 	"MessagesDirs": {
 		"SkinCustomiser": [ "i18n" ]
-	},
-	"ResourceModules": {
-		"ext.skincustomiser.common": {
-			"styles": "css/Common.css"
-		},
-		"ext.skincustomiser.mobile": {
-			"styles": "css/Mobile.css"
-		},
-		"ext.skincustomiser.citizen": {
-			"styles": "css/Citizen.css"
-		},
-		"ext.skincustomiser.cologneblue": {
-			"styles": "css/Cologneblue.css"
-		},
-		"ext.skincustomiser.minerva": {
-			"styles": "css/Minerva.css"
-		},
-		"ext.skincustomiser.modern": {
-			"styles": "css/Modern.css"
-		},
-		"ext.skincustomiser.monobook": {
-			"styles": "css/Monobook.css"
-		},
-		"ext.skincustomiser.timeless": {
-			"styles": "css/Timeless.css"
-		},
-		"ext.skincustomiser.vector": {
-			"styles": "css/Vector.css"
-		},
-		"ext.skincustomiser.vector-2022": {
-			"styles": "css/Vector-2022.css"
-		},
-		"ext.skincustomiser.anotherskin": {
-			"styles": "css/AnotherSkin.css"
-		}
 	},
 	"ResourceFileModulePaths": {
 		"localBasePath": "resources",

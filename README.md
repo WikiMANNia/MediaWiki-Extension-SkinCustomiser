@@ -1,9 +1,9 @@
 # SkinCustomiser
-Die Pflege der MediaWiki-Erweiterung [SkinCustomiser](https://www.mediawiki.org/wiki/Extension:SkinCustomiser) wird von WikiMANNia verwaltet.
+Die Pflege der MediaWiki-Erweiterung [SkinCustomiser](https://wikimannia.org/mediawiki.org/Extension-SkinCustomiser.html) wird von WikiMANNia verwaltet.
 
-The maintenance of the MediaWiki extension [SkinCustomiser](https://www.mediawiki.org/wiki/Extension:SkinCustomiser) is managed by WikiMANNia.
+The maintenance of the MediaWiki extension [SkinCustomiser](https://wikimannia.org/mediawiki.org/Extension-SkinCustomiser.html) is managed by WikiMANNia.
 
-El mantenimiento de la extensión de MediaWiki [SkinCustomiser](https://www.mediawiki.org/wiki/Extension:SkinCustomiser) está gestionado por WikiMANNia.
+El mantenimiento de la extensión de MediaWiki [SkinCustomiser](https://wikimannia.org/mediawiki.org/Extension-SkinCustomiser.html) está gestionado por WikiMANNia.
 
 ## Description
 
@@ -99,3 +99,9 @@ $wgFavicon = "$wgScriptPath/extensions/SkinCustomiser/resources/images/favicon.i
 2.1.0
 
 * Refactoring classes, namespace and backward compatibility.
+
+3.0.0
+
+* Version 2.x worked well but had a conflict with the ´[Theme](https://wikimannia.org/mediawiki.org/Extension-Theme_(Fork).html)´ extension.
+* CSS resources are now assigned to the `customtheme` theme.
+* Sets `customtheme` as the default theme if ´$wgDefaultThemes´ is not configured.

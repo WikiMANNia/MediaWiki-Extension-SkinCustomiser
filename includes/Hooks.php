@@ -15,9 +15,24 @@ namespace MediaWiki\Extension\SkinCustomiser;
 use MediaWiki\Hook\BeforePageDisplayHook;
 use MediaWiki\Hook\SkinAfterBottomScriptsHook;
 
-use MediaWiki\Config\Config;
+if ( class_exists( \GlobalVarConfig::class ) && /* < 1.41 */
+	!class_exists( 'MediaWiki\\Config\\GlobalVarConfig', false ) ) {
+	class_alias(
+		\GlobalVarConfig::class,
+		'MediaWiki\\Config\\GlobalVarConfig'
+	);
+}
+
+use MediaWiki\Config\GlobalVarConfig;
+use MediaWiki\Context\RequestContext;
+use MediaWiki\MediaWikiServices;
 use MediaWiki\Output\OutputPage;
+use MediaWiki\ResourceLoader\ResourceLoader;
+use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\Skin\Skin;
+use MediaWiki\Specials\SpecialVersion;
+use MediaWiki\User\Options\UserOptionsLookup;
+use MediaWiki\User\User;
 
 /**
  * PHPMD will warn us about these things here but since they're hooks,
@@ -33,16 +48,18 @@ class Hooks implements
 	BeforePageDisplayHook,
 	SkinAfterBottomScriptsHook
 {
-
-	private Config $config;
+	private GlobalVarConfig $config;
+	private UserOptionsLookup $userOptionsLookup;
 
 	/**
 	 * @param GlobalVarConfig $config
 	 */
 	public function __construct(
-		Config $config
+		GlobalVarConfig $config,
+		UserOptionsLookup $userOptionsLookup
 	) {
 		$this->config = $config;
+		$this->userOptionsLookup = $userOptionsLookup;
 	}
 
     public static function onRegistration() {
@@ -59,7 +76,7 @@ class Hooks implements
 	public function onBeforePageDisplay( $out, $skin ): void {
 
 		$_array = $this->config->get( "SkinCustomiserHeadItems" );
-		if ( is_array( $_array ) && ( count( $_array ) > 0 ) ) {
+		if ( is_array( $_array ) ) {
 
 			foreach ( $_array as $value ) {
 				$out->addHeadItem( $value[0], $value[1] );
@@ -67,7 +84,7 @@ class Hooks implements
 		}
 
 		$_array = $this->config->get( "SkinCustomiserMetaItems" );
-		if ( is_array( $_array ) && ( count( $_array ) > 0 ) ) {
+		if ( is_array( $_array ) ) {
 
 			foreach ( $_array as $value ) {
 				$out->addMeta( $value[0], $value[1] );
@@ -79,15 +96,60 @@ class Hooks implements
 			$out->addHTML( $_string );
 		}
 
-		$skinname = $skin->getSkinName();
-		$out->addModuleStyles( 'ext.skincustomiser.common' );
-		$out->addModuleStyles( 'ext.skincustomiser.mobile' );
-		if ( self::isSupported( $skinname ) ) {
-			if ( $skinname !== 'monaco' ) {
-				$out->addModuleStyles( 'ext.skincustomiser.' . $skinname );
-			}
-		} else if ( ( $skinname !== 'apioutput' ) AND ( $skinname !== 'fallback' ) ) {
-			wfLogWarning( "Skin $skinname not supported by SkinCustomiser.\n" );
+
+		$skinName = $skin->getSkinName();
+		$customThemeName = self::getSkinFallbackTheme();
+		// theme 'customtheme' is assumed, if $wgDefaultThemes is not set
+		$defaultTheme = self::getDefaultTheme( $skinName, $customThemeName );
+
+		// Check the following things in this order:
+		// 1) per-page usetheme URL parameter
+		// 2) user's personal preference/override
+		// 3) value of $wgDefaultTheme (set in site configuration)
+		$themeName = $out->getRequest()->getRawVal( 'usetheme' )
+			?? $this->userOptionsLookup->getOption( $out->getUser(), 'theme' )
+			?? $defaultTheme;
+
+#echo "===> Skincustomiser - Skin: $skinName - Theme: $themeName <=== ";
+		if ( !self::isSupportedSkin( $skinName ) ) {
+			// skin is not supported!
+			return;
+		}
+		if ( !self::isSupportedTheme( $themeName ) ) {
+			// only theme 'customtheme' is to be loaded!
+			return;
+		}
+
+		if ( ExtensionRegistry::getInstance()->isLoaded( 'Theme' ) ) {
+			// if extension 'Theme' is installed, extension 'Theme' will do the job
+#echo "===> Theme: installed! <=== ";
+			return;
+		}
+#echo "===> Theme: not installed! <=== ";
+
+		$moduleName = "themeloader.skins.$skinName.$customThemeName";
+		$script = $out->getResourceLoader()->getLoadScript( 'local' );
+		$title = $out->getTitle();
+
+		if (
+			$title->isSpecial( 'Preferences' ) ||
+			$title->isSpecial( 'GlobalPreferences' )
+		) {
+			// Add the CSS file with a <link> element.
+			// This allows to remove the theme style on live preview.
+			$out->addLink( [
+				'id' => 'mw-themeloader-module',
+				'data-theme' => $themeName,
+				'rel' => 'stylesheet',
+				'href' => wfAppendQuery( $script, [
+					'modules' => $moduleName,
+					'only' => 'styles',
+					'skin' => $skinName
+				] )
+			] );
+		} else {
+			// Add the CSS file via ResourceLoader.
+			$out->addModuleStyles( $moduleName );
 		}
 	}
 
@@ -107,9 +169,48 @@ class Hooks implements
 		}
 	}
 
-	private static function isSupported( string $skinName ): bool {
+	/**
+	 * Gets the default theme.
+	 */
+	private static function getDefaultTheme( $ourSkin, $hardcodedFallback ) {
 
-		$mySkin = 'anotherskin';
-		return in_array( $skinName, [ 'citizen', 'cologneblue', 'minerva', 'modern', 'monaco', 'monobook', 'timeless', 'vector', 'vector-2022', $mySkin ] );
+		$config = MediaWikiServices::getInstance()->getMainConfig();
+
+		// old style for backward compatibility
+		$defaultTheme = $config->has( 'DefaultTheme' )
+				? $config->get( 'DefaultTheme' )
+				: $hardcodedFallback;
+		// new style: Per-Skin Default Theme
+		$defaultThemes = $config->has( 'DefaultThemes' )
+				? $config->get( 'DefaultThemes' )
+				: [];
+
+		if ( is_array( $defaultThemes ) &&
+			isset( $defaultThemes[$ourSkin] ) &&
+			is_string( $defaultThemes[$ourSkin] ) ) {
+			$defaultTheme = $defaultThemes[$ourSkin];
+		}
+		elseif ( is_string( $defaultThemes ) ) {
+			$defaultTheme = $defaultThemes;
+		}
+
+		return $defaultTheme;
+	}
+
+	private static function isSupportedSkin( string $skinName ): bool {
+
+		return in_array( $skinName, [ 'citizen', 'cologneblue', 'minerva', 'modern', 'monaco', 'monobook', 'timeless', 'vector', 'vector-2022' ] );
+	}
+
+	private static function isSupportedTheme( string $themeName ): bool {
+
+		return in_array( $themeName, [ 'jewiki', self::getSkinFallbackTheme() ] );
+	}
+
+	/**
+	 * Fallback, if ´$wgDefaultTheme´ is not valid
+	 */
+	private static function getSkinFallbackTheme(): string {
+		return 'customtheme';
 	}
 }
