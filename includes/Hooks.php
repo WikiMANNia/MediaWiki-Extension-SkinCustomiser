@@ -204,7 +204,7 @@ class Hooks implements
 
 	private static function isSupportedTheme( string $themeName ): bool {
 
-		return in_array( $themeName, [ 'jewiki', self::getSkinFallbackTheme() ] );
+		return in_array( $themeName, [ self::getSkinFallbackTheme() ] );
 	}
 
 	/**

@@ -47,7 +47,7 @@
 	"ResourceModules": {
 		"themeloader.skins.citizen.customtheme": {
 			"styles": {
-				"common.css": {
+				"common/customtheme.css": {
 					"media": "screen"
 				},
 				"citizen/customtheme.css": {
@@ -57,7 +57,7 @@
 		},
 		"themeloader.skins.cologneblue.customtheme": {
 			"styles": {
-				"common.css": {
+				"common/customtheme.css": {
 					"media": "screen"
 				},
 				"cologneblue/customtheme.css": {
@@ -67,7 +67,7 @@
 		},
 		"themeloader.skins.minerva.customtheme": {
 			"styles": {
-				"common.css": {
+				"common/customtheme.css": {
 					"media": "screen"
 				},
 				"minerva/customtheme.css": {
@@ -77,7 +77,7 @@
 		},
 		"themeloader.skins.modern.customtheme": {
 			"styles": {
-				"common.css": {
+				"common/customtheme.css": {
 					"media": "screen"
 				},
 				"modern/customtheme.css": {
@@ -87,7 +87,7 @@
 		},
 		"themeloader.skins.monobook.customtheme": {
 			"styles": {
-				"common.css": {
+				"common/customtheme.css": {
 					"media": "screen"
 				},
 				"monobook/customtheme.css": {
@@ -97,7 +97,7 @@
 		},
 		"themeloader.skins.timeless.customtheme": {
 			"styles": {
-				"common.css": {
+				"common/customtheme.css": {
 					"media": "screen"
 				},
 				"timeless/customtheme.css": {
@@ -107,7 +107,7 @@
 		},
 		"themeloader.skins.vector.customtheme": {
 			"styles": {
-				"common.css": {
+				"common/customtheme.css": {
 					"media": "screen"
 				},
 				"vector/customtheme.css": {
@@ -117,7 +117,7 @@
 		},
 		"themeloader.skins.vector-2022.customtheme": {
 			"styles": {
-				"common.css": {
+				"common/customtheme.css": {
 					"media": "screen"
 				},
 				"vector-2022/customtheme.css": {
