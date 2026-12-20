@@ -98,9 +98,6 @@ class Hooks implements
 
 
 		$skinName = $skin->getSkinName();
-		$customThemeName = self::getSkinFallbackTheme();
-		// theme 'customtheme' is assumed, if $wgDefaultThemes is not set
-		$defaultTheme = self::getDefaultTheme( $skinName, $customThemeName );
 
 		// Check the following things in this order:
 		// 1) per-page usetheme URL parameter
@@ -108,26 +105,19 @@ class Hooks implements
 		// 3) value of $wgDefaultTheme (set in site configuration)
 		$themeName = $out->getRequest()->getRawVal( 'usetheme' )
 			?? $this->userOptionsLookup->getOption( $out->getUser(), 'theme' )
-			?? $defaultTheme;
+			?? self::getDefaultTheme( $skinName );
 
-#echo "===> Skincustomiser - Skin: $skinName - Theme: $themeName <=== ";
-		if ( !self::isSupportedSkin( $skinName ) ) {
-			// skin is not supported!
-			return;
+		if ( self::isSupportedSkin( $skinName ) && self::isSupportedTheme( $themeName ) ) {
+			$moduleName = "themeloader.skins.$skinName.$themeName";
+			$this->loadResourceModule( $out, $moduleName, $skinName, $themeName );
+		} else {
+			$moduleName = "themeloader.skins.common";
+			$out->addModuleStyles( $moduleName );
 		}
-		if ( !self::isSupportedTheme( $themeName ) ) {
-			// only theme 'customtheme' is to be loaded!
-			return;
-		}
+	}
 
-		if ( ExtensionRegistry::getInstance()->isLoaded( 'Theme' ) ) {
-			// if extension 'Theme' is installed, extension 'Theme' will do the job
-#echo "===> Theme: installed! <=== ";
-			return;
-		}
-#echo "===> Theme: not installed! <=== ";
+    private function loadResourceModule( $out, $resource_key, $skinName, $themeName ) {
 
-		$moduleName = "themeloader.skins.$skinName.$customThemeName";
 		$script = $out->getResourceLoader()->getLoadScript( 'local' );
 		$title = $out->getTitle();
 
@@ -142,14 +132,14 @@ class Hooks implements
 				'data-theme' => $themeName,
 				'rel' => 'stylesheet',
 				'href' => wfAppendQuery( $script, [
-					'modules' => $moduleName,
+					'modules' => $resource_key,
 					'only' => 'styles',
 					'skin' => $skinName
 				] )
 			] );
 		} else {
 			// Add the CSS file via ResourceLoader.
-			$out->addModuleStyles( $moduleName );
+			$out->addModuleStyles( $resource_key );
 		}
 	}
 
@@ -172,14 +162,14 @@ class Hooks implements
 	/**
 	 * Gets the default theme.
 	 */
-	private static function getDefaultTheme( $ourSkin, $hardcodedFallback ) {
+	private static function getDefaultTheme( $ourSkin ) {
 
 		$config = MediaWikiServices::getInstance()->getMainConfig();
 
 		// old style for backward compatibility
 		$defaultTheme = $config->has( 'DefaultTheme' )
 				? $config->get( 'DefaultTheme' )
-				: $hardcodedFallback;
+				: self::getSkinFallbackTheme();
 		// new style: Per-Skin Default Theme
 		$defaultThemes = $config->has( 'DefaultThemes' )
 				? $config->get( 'DefaultThemes' )
@@ -199,7 +189,7 @@ class Hooks implements
 
 	private static function isSupportedSkin( string $skinName ): bool {
 
-		return in_array( $skinName, [ 'citizen', 'cologneblue', 'minerva', 'modern', 'monaco', 'monobook', 'timeless', 'vector', 'vector-2022' ] );
+		return in_array( $skinName, [ 'citizen', 'cologneblue', 'minerva', 'modern', 'monobook', 'timeless', 'vector', 'vector-2022' ] );
 	}
 
 	private static function isSupportedTheme( string $themeName ): bool {

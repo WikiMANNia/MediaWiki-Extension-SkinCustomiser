@@ -3,7 +3,7 @@
 	"author": "[https://wikimannia.org WikiMANNia]",
 	"url": "https://www.mediawiki.org/wiki/Extension:SkinCustomiser",
 	"license-name": "GPL-2.0-or-later",
-	"version": "3.0",
+	"version": "3.1",
 	"namemsg": "skincustomiser-msg",
 	"descriptionmsg": "skincustomiser-desc",
 	"callback": "MediaWiki\\Extension\\SkinCustomiser\\Hooks::onRegistration",
@@ -45,6 +45,13 @@
 		}
 	},
 	"ResourceModules": {
+		"themeloader.skins.common": {
+			"styles": {
+				"common/common.css": {
+					"media": "screen"
+				}
+			}
+		},
 		"themeloader.skins.citizen.customtheme": {
 			"styles": {
 				"common/customtheme.css": {
